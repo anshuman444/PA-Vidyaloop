@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vidyaloop Personality Assessment</title>
+    <meta name="description" content="AI-powered student personality development assessment">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Using Outfit font for a modern, geometric minimalist look -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- 1. LANDING & FORM VIEW -->
+        <main id="landing-view" class="view active fade-in">
+            <header class="app-header centered-header">
+                <img src="./logo.png" alt="VidyaLoop Logo" class="brand-logo">
+            </header>
+
+            <section class="hero">
+                <div class="quiz-tag">PERSONALITY ASSESSMENT</div>
+                <h1 class="hero-title">Discover Your True Potential</h1>
+                <p class="hero-subtitle">Welcome to your guided self-discovery journey. In just a few minutes, you'll map your unique strengths, understand your core traits, and discover your personal growth archetype.</p>
+                
+                <div class="form-container glass-card">
+                    <form id="student-info-form">
+                        <div class="input-group">
+                            <label for="student-name">Full Name</label>
+                            <input type="text" id="student-name" required placeholder="Enter student's full name">
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label for="student-age">Age</label>
+                                <input type="number" id="student-age" required min="14" max="20" placeholder="e.g. 14">
+                            </div>
+                            <div class="input-group">
+                                <label for="student-class">Class / Grade</label>
+                                <input type="text" id="student-class" required placeholder="e.g. Class 9">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="student-school">School Name</label>
+                            <input type="text" id="student-school" required placeholder="Enter school name">
+                        </div>
+                        
+                        <button type="submit" class="btn-primary mt-4">
+                            Start Assessment
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- 2. ASSESSMENT VIEW -->
+        <main id="assessment-view" class="view">
+            <header class="app-header centered-header" style="padding-bottom: 1rem; border-bottom: 1px solid var(--color-border); margin-bottom: 2rem;">
+                <img src="./logo.png" alt="VidyaLoop Logo" class="brand-logo">
+            </header>
+            <div class="progress-indicator" style="text-align: center; margin-bottom: 1rem;">
+                <span id="question-counter">Question 1 of 30</span>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <section class="question-container fade-in" id="question-container">
+                <span class="dimension-tag" id="dimension-tag">Dimension</span>
+                <h2 class="question-text" id="question-text">Loading question...</h2>
+                
+                <div class="options-grid" id="options-grid">
+                    <!-- Populated by JS -->
+                </div>
+                
+                <div class="nav-actions">
+                    <button id="btn-next" class="btn-primary btn-next" disabled>
+                        Next
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- 3. LOADING VIEW -->
+        <main id="loading-view" class="view text-center">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <h2 class="loading-title">Analyzing your profile...</h2>
+                <p class="loading-text" id="loading-personalized-text">Mapping responses for you.</p>
+            </div>
+        </main>
+
+        <!-- 4. REPORT VIEW -->
+        <main id="report-view" class="view">
+            <header class="app-header report-header no-print">
+                <div class="logo">
+                    <img src="./logo.png" alt="VidyaLoop Logo" class="brand-logo">
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-secondary" id="btn-restart">Take Again</button>
+                    <button class="btn-primary" id="btn-download">Download PDF</button>
+                </div>
+            </header>
+
+            <div id="pdf-content-area" class="pdf-wrapper">
+                <section class="report-content">
+                    <div class="pdf-print-header">
+                        <img src="./logo.png" alt="VidyaLoop Logo" class="brand-logo">
+                        <span>Official Personality Assessment Report</span>
+                    </div>
+
+                    <div id="report-pages-container">
+                        <!-- Populated completely by JS -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
