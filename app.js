@@ -240,12 +240,206 @@ function renderQuestion() {
 }
 
 // Processing & Report
+// Global Configuration Constants for Reports
+const displayNames = {
+    Confidence: "Confidence & Expression",
+    Awareness: "Self-Awareness",
+    Logic: "Decision-Making Style",
+    Empathy: "Emotional Balance",
+    Drive: "Drive & Motivation"
+};
+
+const dimIcons = {
+    Confidence: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
+    Awareness: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+    Logic: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    Empathy: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+    Drive: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+};
+
+const dimensionData = {
+    Confidence: {
+        strengths: [
+            "Speaks confidently and expresses ideas openly.",
+            "Comfortable in groups, discussions, and social settings.",
+            "Takes initiative in conversations and collaborative activities."
+        ],
+        growth: [
+            "May occasionally dominate conversations without realizing it.",
+            "Can become overconfident in familiar or comfortable settings.",
+            "May need to slow down and make space for quieter voices."
+        ],
+        advice: "Continue using confidence positively while strengthening listening, patience, and leadership communication. Confident expression becomes more powerful when it also helps others feel heard and included.",
+        actions: [
+            "Practice active listening during your next group discussion.",
+            "Invite a quieter peer to share their thoughts.",
+            "Reflect on a time when listening would have been better than speaking."
+        ]
+    },
+    Awareness: {
+        strengths: [
+            "Clearly understands personal strengths and improvement areas.",
+            "Reflects thoughtfully on actions, emotions, and decisions.",
+            "Shows emotional understanding and personal clarity."
+        ],
+        growth: [
+            "May occasionally overanalyze situations or personal mistakes.",
+            "Can become overly self-critical during setbacks or failures.",
+            "May place high expectations on personal growth or performance."
+        ],
+        advice: "Strong self-awareness is a powerful foundation for growth and leadership. The next step is learning how to balance reflection with confident action and trust in real-world situations.",
+        actions: [
+            "Continue journaling or reflecting on important experiences and decisions.",
+            "Use self-awareness to improve communication and relationships with others.",
+            "Focus on balancing reflection with confident action and experimentation."
+        ]
+    },
+    Logic: {
+        strengths: [
+            "Makes independent and thoughtful decisions.",
+            "Handles challenges and uncertainty with confidence.",
+            "Takes responsibility for actions and outcomes."
+        ],
+        growth: [
+            "May occasionally become overly confident in personal judgment.",
+            "Can take on too much responsibility during group situations.",
+            "May feel frustrated when others struggle to make decisions quickly."
+        ],
+        advice: "Strong decision-making is a valuable life skill. The next stage of growth involves balancing confidence with flexibility, collaboration, and emotional awareness.",
+        actions: [
+            "Practice collaborative decision-making during group activities or projects.",
+            "Continue improving problem-solving skills through real-world challenges.",
+            "Focus on balancing confidence with patience, flexibility, and active listening."
+        ]
+    },
+    Empathy: {
+        strengths: [
+            "Can manage emotions effectively in many situations.",
+            "Shows the ability to recover from setbacks with time and support.",
+            "Understands emotional reactions to some extent."
+        ],
+        growth: [
+            "Emotional reactions may increase under pressure or uncertainty.",
+            "Sometimes struggles to stay calm during frustration or disappointment.",
+            "Emotional consistency varies depending on stress levels."
+        ],
+        advice: "Building stronger emotional balance requires learning how to pause, reflect, and respond thoughtfully during stressful moments. Healthy emotional habits can improve resilience over time.",
+        actions: [
+            "Identify situations that commonly trigger stress or emotional reactions.",
+            "Practice pausing and thinking before reacting emotionally.",
+            "Develop routines that improve emotional stability, such as sleep, exercise, or reflection."
+        ]
+    },
+    Drive: {
+        strengths: [
+            "Shows strong ambition and willingness to take on new challenges.",
+            "Maintains motivation even when tasks become difficult.",
+            "Constantly looks for ways to improve and grow."
+        ],
+        growth: [
+            "May risk burnout by pushing too hard without rest.",
+            "Can become ... burnouts.", // wait, checking exact content from line 421-423:
+            "May risk burnout by pushing too hard without rest.",
+            "Can become impatient if results don't happen immediately.",
+            "Sometimes prioritizes goals over personal well-being."
+        ],
+        advice: "High drive is an excellent engine for success. The key to long-term achievement is pacing yourself, celebrating small wins, and recognizing that rest is a part of productivity.",
+        actions: [
+            "Break your biggest goal into small, daily achievable steps.",
+            "Schedule mandatory downtime to recharge your energy.",
+            "Reflect on how far you've come instead of just looking at what's next."
+        ]
+    }
+};
+
+// Processing & Report
+async function saveAssessmentToBackend(profile, answers, generatedReportText) {
+    const payload = {
+        studentName: state.student.name,
+        studentAge: state.student.age,
+        studentGrade: state.student.grade,
+        studentSchool: state.student.school,
+        scores: profile.raw,
+        percentages: profile.percentages,
+        primaryArchetype: profile.primary,
+        secondaryArchetype: profile.secondary,
+        answers: answers,
+        generatedReportText: generatedReportText
+    };
+
+    try {
+        const response = await fetch('http://localhost:5000/api/assessments', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            const errData = await response.json();
+            throw new Error(errData.error || 'Failed to save assessment');
+        }
+
+        const data = await response.json();
+        console.log('Assessment saved to database:', data);
+    } catch (err) {
+        console.error('Error saving assessment to database:', err);
+    }
+}
+
 function finishAssessment() {
     switchView('loading');
     
     const firstName = state.student.name.split(' ')[0];
     document.getElementById('loading-personalized-text').textContent = 
         `Analyzing 30 psychological markers to map your unique traits, ${firstName}...`;
+
+    const profile = engine.calculateProfile();
+    const answersToSave = state.shuffledQuestions.map((q, idx) => ({
+        questionText: q.text,
+        dimension: q.dimension,
+        value: state.answers[idx].value,
+        reverse: q.reverse
+    }));
+
+    // Compile generated report texts
+    const overallAnalysis = `${firstName}'s responses show a development pattern driven by ${displayNames[profile.primary]}. The strongest area appears to be ${displayNames[profile.ranked[0]]}. The first growth priority is ${displayNames[profile.ranked[4]]}. This report should be read as a practical growth map, not a fixed label. The fastest improvement will come from choosing one focus area, practicing one action step daily, and checking progress weekly.`;
+
+    const encouragementNote = `${firstName}, this report is a growth guide, not a fixed judgment. Your strengths show what already supports you, and your growth areas show where small consistent actions can make a real difference. Keep practicing, stay patient with yourself, and celebrate steady improvement.`;
+
+    const dimensionTexts = profile.ranked.map((dimKey) => {
+        const dimName = displayNames[dimKey];
+        const data = dimensionData[dimKey];
+        const score = profile.raw[dimKey];
+        const d = getScoreDetails(score, engine.maxPerDimension);
+
+        let summaryText = `${firstName}'s ${dimName} score is ${score}/30, placing this dimension in the ${d.level.toUpperCase()} range. `;
+        if (d.level === 'High') summaryText += `This area is showing as a clear strength and can support progress in other dimensions.`;
+        else if (d.level === 'Medium') summaryText += `This area shows a workable foundation, but consistency will make the biggest difference.`;
+        else summaryText += `This area requires active attention and development to support your overall growth.`;
+
+        return {
+            dimension: dimKey,
+            displayName: dimName,
+            score: score,
+            level: d.level,
+            tag: d.tag,
+            summaryText: summaryText,
+            strengths: data.strengths,
+            growthAreas: data.growth,
+            advice: data.advice,
+            actionSteps: data.actions
+        };
+    });
+
+    const generatedReportText = {
+        overallAnalysis,
+        encouragementNote,
+        dimensionTexts
+    };
+
+    saveAssessmentToBackend(profile, answersToSave, generatedReportText);
 
     setTimeout(() => {
         generateReport();
@@ -278,114 +472,6 @@ function generateReport() {
     const firstName = state.student.name.split(' ')[0] || "Student";
     const profile = engine.calculateProfile();
 
-    const displayNames = {
-        Confidence: "Confidence & Expression",
-        Awareness: "Self-Awareness",
-        Logic: "Decision-Making Style",
-        Empathy: "Emotional Balance",
-        Drive: "Drive & Motivation"
-    };
-
-    const dimIcons = {
-        Confidence: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
-        Awareness: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
-        Logic: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-        Empathy: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-        Drive: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#39B6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
-    };
-
-    const dimensionData = {
-        Confidence: {
-            strengths: [
-                "Speaks confidently and expresses ideas openly.",
-                "Comfortable in groups, discussions, and social settings.",
-                "Takes initiative in conversations and collaborative activities."
-            ],
-            growth: [
-                "May occasionally dominate conversations without realizing it.",
-                "Can become overconfident in familiar or comfortable settings.",
-                "May need to slow down and make space for quieter voices."
-            ],
-            advice: "Continue using confidence positively while strengthening listening, patience, and leadership communication. Confident expression becomes more powerful when it also helps others feel heard and included.",
-            actions: [
-                "Practice active listening during your next group discussion.",
-                "Invite a quieter peer to share their thoughts.",
-                "Reflect on a time when listening would have been better than speaking."
-            ]
-        },
-        Awareness: {
-            strengths: [
-                "Clearly understands personal strengths and improvement areas.",
-                "Reflects thoughtfully on actions, emotions, and decisions.",
-                "Shows emotional understanding and personal clarity."
-            ],
-            growth: [
-                "May occasionally overanalyze situations or personal mistakes.",
-                "Can become overly self-critical during setbacks or failures.",
-                "May place high expectations on personal growth or performance."
-            ],
-            advice: "Strong self-awareness is a powerful foundation for growth and leadership. The next step is learning how to balance reflection with confident action and trust in real-world situations.",
-            actions: [
-                "Continue journaling or reflecting on important experiences and decisions.",
-                "Use self-awareness to improve communication and relationships with others.",
-                "Focus on balancing reflection with confident action and experimentation."
-            ]
-        },
-        Logic: {
-            strengths: [
-                "Makes independent and thoughtful decisions.",
-                "Handles challenges and uncertainty with confidence.",
-                "Takes responsibility for actions and outcomes."
-            ],
-            growth: [
-                "May occasionally become overly confident in personal judgment.",
-                "Can take on too much responsibility during group situations.",
-                "May feel frustrated when others struggle to make decisions quickly."
-            ],
-            advice: "Strong decision-making is a valuable life skill. The next stage of growth involves balancing confidence with flexibility, collaboration, and emotional awareness.",
-            actions: [
-                "Practice collaborative decision-making during group activities or projects.",
-                "Continue improving problem-solving skills through real-world challenges.",
-                "Focus on balancing confidence with patience, flexibility, and active listening."
-            ]
-        },
-        Empathy: {
-            strengths: [
-                "Can manage emotions effectively in many situations.",
-                "Shows the ability to recover from setbacks with time and support.",
-                "Understands emotional reactions to some extent."
-            ],
-            growth: [
-                "Emotional reactions may increase under pressure or uncertainty.",
-                "Sometimes struggles to stay calm during frustration or disappointment.",
-                "Emotional consistency varies depending on stress levels."
-            ],
-            advice: "Building stronger emotional balance requires learning how to pause, reflect, and respond thoughtfully during stressful moments. Healthy emotional habits can improve resilience over time.",
-            actions: [
-                "Identify situations that commonly trigger stress or emotional reactions.",
-                "Practice pausing and thinking before reacting emotionally.",
-                "Develop routines that improve emotional stability, such as sleep, exercise, or reflection."
-            ]
-        },
-        Drive: {
-            strengths: [
-                "Shows strong ambition and willingness to take on new challenges.",
-                "Maintains motivation even when tasks become difficult.",
-                "Constantly looks for ways to improve and grow."
-            ],
-            growth: [
-                "May risk burnout by pushing too hard without rest.",
-                "Can become impatient if results don't happen immediately.",
-                "Sometimes prioritizes goals over personal well-being."
-            ],
-            advice: "High drive is an excellent engine for success. The key to long-term achievement is pacing yourself, celebrating small wins, and recognizing that rest is a part of productivity.",
-            actions: [
-                "Break your biggest goal into small, daily achievable steps.",
-                "Schedule mandatory downtime to recharge your energy.",
-                "Reflect on how far you've come instead of just looking at what's next."
-            ]
-        }
-    };
 
     const container = document.getElementById('report-pages-container');
     container.innerHTML = '';
